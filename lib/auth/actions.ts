@@ -31,7 +31,7 @@ export async function signUpAction(formData: FormData): Promise<void> {
   }
 
   const supabase = createSupabaseServerClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -49,6 +49,13 @@ export async function signUpAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath('/', 'layout');
+  // When email confirmation is enabled, Supabase returns a user but no session.
+  if (!data.session) {
+    redirect(
+      '/login?notice=' +
+        encodeURIComponent('Check your email to confirm your account, then sign in.')
+    );
+  }
   redirect('/dashboard');
 }
 

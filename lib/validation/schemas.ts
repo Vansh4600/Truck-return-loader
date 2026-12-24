@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { getCity } from '@/lib/maps/cities';
 
 export const vehicleTypeSchema = z.enum([
   'mini_truck',
@@ -44,9 +45,19 @@ const coordinateSchema = z.object({
   lng: z.number().min(-180).max(180),
 });
 
+/** Known demo city, normalised case-insensitively; unknown cities are rejected. */
+export const citySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .refine((value) => Boolean(getCity(value)), {
+    message: 'Unsupported city. Use one of the supported demo cities.',
+  });
+
 export const addressSchema = z.object({
   label: z.string().min(1).max(200),
-  city: z.string().min(1).max(100),
+  city: citySchema,
   state: z.string().min(1).max(100),
   country: z.string().min(1).max(100).default('India'),
   pincode: z
@@ -72,8 +83,8 @@ export const createTruckSchema = z.object({
   lengthFt: z.number().positive().max(60).nullable().optional(),
   widthFt: z.number().positive().max(20).nullable().optional(),
   heightFt: z.number().positive().max(20).nullable().optional(),
-  originCity: z.string().min(1).max(100),
-  destinationCity: z.string().min(1).max(100),
+  originCity: citySchema,
+  destinationCity: citySchema,
   currentLocation: addressSchema,
   availableFrom: z.coerce.date(),
   availableTo: z.coerce.date().nullable().optional(),
@@ -96,9 +107,9 @@ export const updateTruckStatusSchema = z.object({
 
 export const createLoadSchema = z
   .object({
-    pickupCity: z.string().min(1).max(100),
+    pickupCity: citySchema,
     pickupAddress: addressSchema,
-    destinationCity: z.string().min(1).max(100),
+    destinationCity: citySchema,
     destinationAddress: addressSchema,
     weightTons: z.number().positive().max(60),
     lengthFt: z.number().positive().max(60).nullable().optional(),

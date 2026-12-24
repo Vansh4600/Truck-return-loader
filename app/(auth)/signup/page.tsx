@@ -10,9 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 export default function SignupPage({
   searchParams,
 }: {
-  searchParams: { role?: string };
+  searchParams: { role?: string; error?: string };
 }) {
   const defaultRole = searchParams.role === 'truck_owner' ? 'truck_owner' : 'shipper';
+  const error = searchParams.error?.trim();
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
@@ -26,6 +27,11 @@ export default function SignupPage({
           <CardDescription>Turn empty miles into earning miles.</CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <p role="alert" className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <form action={signUpAction} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="role">I am a</Label>

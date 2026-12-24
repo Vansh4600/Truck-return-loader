@@ -17,8 +17,12 @@ function resolvePoint(input: GeoPoint | string): { point: GeoPoint; city?: strin
   if (typeof input === 'string') {
     const city = getCity(input);
     if (city) return { point: city.coordinates, city: city.name };
-    // Fall back to Delhi if an unknown city name is passed, to keep the mock resilient.
-    return { point: CITIES.Delhi!.coordinates, city: 'Delhi' };
+    // Never silently substitute Delhi for an unknown city: that would create
+    // false route matches/distances. Reject with a clear error instead.
+    throw new Error(`Unknown city "${input}". Use a supported city or coordinates.`);
+  }
+  if (!Number.isFinite(input.lat) || !Number.isFinite(input.lng)) {
+    throw new Error('Invalid coordinates.');
   }
   return { point: input };
 }
@@ -26,9 +30,7 @@ function resolvePoint(input: GeoPoint | string): { point: GeoPoint; city?: strin
 export class MockMapProvider implements MapProvider {
   async geocode(address: string): Promise<GeocodeResult | null> {
     const normalized = address.trim();
-    const match = Object.values(CITIES).find(
-      (c) => c.name.toLowerCase() === normalized.toLowerCase()
-    );
+    const match = getCity(normalized);
     if (!match) {
       // naive partial match
       const partial = Object.values(CITIES).find((c) =>

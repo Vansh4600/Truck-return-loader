@@ -6,7 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-export default function LoginPage() {
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: { error?: string; notice?: string };
+}) {
+  const error = searchParams.error?.trim();
+  const notice = searchParams.notice?.trim();
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
@@ -19,6 +25,16 @@ export default function LoginPage() {
           <CardDescription>Access your truck owner, shipper, or admin dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <p role="alert" className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p role="status" className="mb-4 rounded-md border border-border bg-muted/60 p-3 text-sm text-muted-foreground">
+              {notice}
+            </p>
+          )}
           <form action={signInAction} className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
@@ -30,10 +46,6 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full">Log in</Button>
           </form>
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            Demo accounts (after seeding): owner1@demo.backhaul.dev / shipper1@demo.backhaul.dev,
-            password <code>Demo@12345</code>
-          </p>
           <p className="mt-4 text-center text-sm text-muted-foreground">
             No account?{' '}
             <Link href="/signup" className="font-medium text-primary hover:underline">

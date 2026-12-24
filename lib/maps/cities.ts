@@ -54,13 +54,32 @@ export const CORRIDORS: Corridor[] = [
   { from: 'Jaipur', to: 'Agra', distanceKm: 240, path: ['Jaipur', 'Agra'] },
 ];
 
+const CITY_LOOKUP = new Map<string, CityInfo>();
+for (const [key, city] of Object.entries(CITIES)) {
+  CITY_LOOKUP.set(key.toLowerCase(), city);
+  CITY_LOOKUP.set(city.name.toLowerCase(), city);
+}
+
+/** Case-insensitive, whitespace-tolerant city lookup (returns undefined if unknown). */
 export function getCity(name: string): CityInfo | undefined {
-  return CITIES[name];
+  if (typeof name !== 'string') return undefined;
+  const normalized = name.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return CITY_LOOKUP.get(normalized);
+}
+
+/** Canonical city display name, or undefined when the city is not in the dataset. */
+export function normalizeCityName(name: string): string | undefined {
+  return getCity(name)?.name;
 }
 
 export function findCorridor(from: string, to: string): Corridor | undefined {
+  const fromName = normalizeCityName(from) ?? from.trim();
+  const toName = normalizeCityName(to) ?? to.trim();
   return CORRIDORS.find(
-    (c) => (c.from === from && c.to === to) || (c.from === to && c.to === from)
+    (c) =>
+      (c.from.toLowerCase() === fromName.toLowerCase() && c.to.toLowerCase() === toName.toLowerCase()) ||
+      (c.from.toLowerCase() === toName.toLowerCase() && c.to.toLowerCase() === fromName.toLowerCase())
   );
 }
 

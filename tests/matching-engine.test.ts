@@ -141,6 +141,26 @@ describe('RuleBasedMatchingEngine', () => {
     expect(result.scores.detourScore).toBeLessThan(80);
   });
 
+  it('does not charge the full outbound leg as detour for an exact return load', async () => {
+    const truck = makeTruck({ originCity: 'Delhi', destinationCity: 'Kanpur' });
+    const load = makeLoad({ pickupCity: 'Kanpur', destinationCity: 'Delhi' });
+
+    const result = await engine.scoreLoadForTruck(load, truck);
+
+    expect(result.detourKm).toBeLessThanOrEqual(10);
+    expect(result.scores.detourScore).toBeGreaterThanOrEqual(80);
+  });
+
+  it('treats a pickup at the truck destination as low detour for a continuation load', async () => {
+    const truck = makeTruck({ originCity: 'Delhi', destinationCity: 'Kanpur' });
+    const load = makeLoad({ pickupCity: 'Kanpur', destinationCity: 'Lucknow' });
+
+    const result = await engine.scoreLoadForTruck(load, truck);
+
+    expect(result.detourKm).toBeLessThanOrEqual(10);
+    expect(result.scores.detourScore).toBeGreaterThanOrEqual(80);
+  });
+
   it('penalizes price well below the truck minimum', async () => {
     const truck = makeTruck({ minPrice: 20000 });
     const load = makeLoad({ offeredPrice: 8000 });

@@ -106,7 +106,9 @@ real Supabase project.
 2. Copy `Project URL` and `anon public` key into `.env.local`
    (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`). Copy the
    `service_role` key into `SUPABASE_SERVICE_ROLE_KEY` (server-only, never
-   exposed to the client).
+   exposed to the client). It is used by `createSupabaseAdminClient()` for
+   trusted server operations such as writing notifications and admin actions;
+   ordinary browser requests use the anon key under RLS.
 3. Run the migrations against your project (via the Supabase SQL editor or
    the Supabase CLI):
    ```bash
@@ -115,14 +117,15 @@ real Supabase project.
    supabase db push
    ```
    Or paste the contents of `supabase/migrations/0001_initial_schema.sql`,
-   `0002_row_level_security.sql`, and `0003_views_and_triggers.sql` into the
-   SQL editor, in that order.
+   `0002_row_level_security.sql`, `0003_views_and_triggers.sql`, and
+   `0004_security_hardening.sql` into the SQL editor, in that order.
 4. **Local development only** — seed demo data:
    ```bash
    supabase db execute -f supabase/seed.sql
    ```
-   ⚠️ `seed.sql` inserts directly into `auth.users` for local dev
-   convenience. **Do not run it against a production project.**
+   ⚠️ `seed.sql` inserts directly into `auth.users` with a known demo password
+   for local dev convenience. **Never run it against a production project**;
+   seeded admin/demo accounts must not exist in production.
 5. Demo login (after seeding): `owner1@demo.backhaul.dev` /
    `shipper1@demo.backhaul.dev`, password `Demo@12345`.
 
@@ -145,8 +148,9 @@ npm run test          # Vitest unit tests
 
 ## Testing
 
-`tests/matching-engine.test.ts` and `tests/booking-state-machine.test.ts`
-cover the two most important pieces of business logic:
+`tests/matching-engine.test.ts`, `tests/booking-state-machine.test.ts`,
+`tests/map-and-payment.test.ts` and `tests/security-hardening.test.ts` cover
+matching, booking lifecycle, map/payment contracts and SQL security invariants:
 
 - Exact return route → high match score
 - Partial/continuation route → moderate viable score
@@ -155,7 +159,7 @@ cover the two most important pieces of business logic:
 - Detour and price scoring
 - Full booking lifecycle transitions + actor authorization + terminal states
 
-Run with `npm run test`. All 28 tests pass as of this commit.
+Run with `npm run test`. All 38 tests pass as of this commit.
 
 ## Roadmap (not implemented in this MVP, intentionally)
 

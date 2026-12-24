@@ -61,9 +61,10 @@ async function computeRouteAndDetour(
     !isExactReverse &&
     load.pickupCity.toLowerCase() === truck.destinationCity.toLowerCase();
 
-  const [truckRoute, loadRoute] = await Promise.all([
+  const [truckRoute, loadRoute, destinationToPickup] = await Promise.all([
     mapProvider.calculateRoute(truck.originCity, truck.destinationCity),
     mapProvider.calculateRoute(load.pickupCity, load.destinationCity),
+    mapProvider.calculateRoute(truck.destinationCity, load.pickupCity),
   ]);
 
   const truckCities = new Set(truckRoute.waypointCities.map((c) => c.toLowerCase()));
@@ -89,14 +90,15 @@ async function computeRouteAndDetour(
     score = 5;
   }
 
-  // Detour: extra distance the truck must travel to reach the pickup point
-  // relative to where it will already be (its destination city / current
-  // location). A same-direction continuation with a nearby pickup point has
-  // a small detour; a pickup far from the truck's position is penalised.
-  const detourKm = round1(pickupDistanceKm);
+  // Detour: incremental distance to reach the pickup relative to the truck's
+  // planned journey. Once the truck reaches its destination, a return load
+  // picked up there is ~0 km detour; a pickup near the current position can
+  // also be served directly. Use the minimum of those two deadhead legs
+  // rather than charging the full origin-to-destination leg as detour.
+  const detourKm = round1(Math.min(pickupDistanceKm, destinationToPickup.distanceKm));
 
-  if (pickupDistanceKm <= 10) {
-    reasons.push(`Pickup is ${pickupDistanceKm} km away`);
+  if (detourKm <= 10) {
+    reasons.push(`Pickup is ${detourKm} km from your destination`);
   }
 
   return {

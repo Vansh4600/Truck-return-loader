@@ -129,6 +129,8 @@ export interface Truck {
   width_ft: number | null;
   height_ft: number | null;
   current_location: Address;
+  current_lat: number | null;
+  current_lng: number | null;
   origin_city: string;
   destination_city: string;
   route_waypoints: string[]; // list of city names along the intended route
@@ -155,7 +157,8 @@ export interface TruckDocument {
 export interface TruckLocation {
   id: string;
   truck_id: string;
-  coordinates: GeoPoint;
+  lat: number;
+  lng: number;
   recorded_at: string;
 }
 
@@ -164,8 +167,12 @@ export interface Load {
   shipper_id: string;
   pickup_city: string;
   pickup_address: Address;
+  pickup_lat: number | null;
+  pickup_lng: number | null;
   destination_city: string;
   destination_address: Address;
+  destination_lat: number | null;
+  destination_lng: number | null;
   weight_tons: number;
   length_ft: number | null;
   width_ft: number | null;
